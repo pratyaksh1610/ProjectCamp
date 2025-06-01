@@ -22,6 +22,9 @@ export const validationMessages = {
     RESEND_VERIFICATION_EMAIL_FAILED : "Failed to resend verification email",
     USER_NOT_REGISTERED : "User is not registered",
     VERIFICATION_EMAIL_SENT : "Verification token sent at registered email",
+    USER_LOGIN_FAILED : "Failed to login user",
+    USER_PASSWORD_INVALID :"User password is invalid",
+    USER_LOGGEDIN : "User logged in successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

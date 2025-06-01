@@ -6,7 +6,8 @@ import { LOGGER } from "../utils/logger.js"
 import { User } from "../models/user.models.js"
 import { sendEmailNodeMailer } from "../utils/mail.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
-
+import { CONSTANTS_VALUES } from "../utils/constants.js"
+import bcrypt from "bcryptjs"
 
 export const registerUser =  async (req,res) => {
     
@@ -133,9 +134,64 @@ export const resendVerificationEmail = async(req,res) => {
 
 }
 
+export const loginUser = async (req,res) => {
+
+    const {email, password} = req.body
+
+    console.log(LOGGER.INFO,"Inside loginUser route");
+    
+    try {
+        // fetch by email
+        const fetchUser = await User.findOne({email})
+        
+        if(!fetchUser || !fetchUser.isEmailVerified) {
+            console.log(LOGGER.INFO ,"User is verified: ",fetchUser.isEmailVerified);
+            
+            // user not found / verified
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+                {message: validationMessages.USER_NOT_REGISTERED},
+                validationMessages.USER_NOT_REGISTERED))
+        }
+        
+
+        // match user password
+        const isMatch = await bcrypt.compare(password,fetchUser.password)
+        console.log(LOGGER.INFO + isMatch);
+        
+        if(isMatch) {
+
+            const token = await fetchUser.generateAccessToken()
+            
+            fetchUser.refreshToken = token
+            await fetchUser.save()
+            
+            // cookie-parser to control cookies
+            const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            maxAge: 24*60*60*1000
+            }
+            res.cookie(CONSTANTS_VALUES.TOKEN,token,cookieOptions)
+            
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,{
+                user : {
+                id : fetchUser._id,
+                name: fetchUser.username
+            }},
+            validationMessages.USER_LOGGEDIN))
+
+        }else {
+            res.status(statusCodes.FORBIDDEN).json(new ApiError(statusCodes.FORBIDDEN,
+                {message: validationMessages.USER_PASSWORD_INVALID},validationMessages.USER_PASSWORD_INVALID))
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR + error);
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,{message: validationMessages.USER_LOGIN_FAILED},validationMessages.USER_LOGIN_FAILED))
+    }
+}
 
 
-export const loginUser = (req,res) => {}
 export const logoutUser = (req,res) => {}
 
 

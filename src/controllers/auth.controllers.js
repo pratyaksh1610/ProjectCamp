@@ -1,0 +1,71 @@
+import { validationResult } from "express-validator"
+import { ApiError } from "../utils/ApiError.js"
+import { statusCodes } from "../utils/status.js"
+import { validationMessages } from "../validators/validationMessages.js"
+import { LOGGER } from "../utils/logger.js"
+import { User } from "../models/user.models.js"
+import { sendEmailNodeMailer } from "../utils/mail.js"
+import { ApiResponse } from "../utils/ApiResponse.js"
+
+
+export const registerUser =  async (req,res) => {
+    
+    console.log(LOGGER.INFO + "Inside register user, User has passed all validations")
+
+    const {email, username, password} = req.body
+    console.log(LOGGER.INFO,email,username,password);
+
+    try {
+
+        // find by email if user already exists
+        const user  = await User.findOne({email})
+        if(user) {
+            console.log(LOGGER.INFO,user);
+            res.status(statusCodes.FORBIDDEN).json(new ApiError(statusCodes.FORBIDDEN,{message: validationMessages.USER_ALREADY_REGISTERED},validationMessages.USER_ALREADY_REGISTERED))
+        }
+
+
+        // create a new user
+        const createUser = await User.create({username,email,password})
+        if(createUser) {
+            console.log(LOGGER.INFO + validationMessages.USER_REGISTERED_SUCCESSFULLY);
+            
+            const verificationToken = createUser.generateTemporaryToken()
+            console.log(LOGGER.INFO , "Set userVerification token " + verificationToken + " and token expiry to 10 minutes");
+            
+            createUser.emailVerificationToken = verificationToken
+            
+            // set 10 minutes expiry, after that can't verify the user
+            createUser.emailVerificationExpiry = Date.now() + 10*60*1000
+            await createUser.save()
+
+            // send email using mailTrap
+            const emailVerificationLink = `${process.env.BASE_URL}/v1/user/verify/${verificationToken}`
+            console.log(LOGGER.INFO,email,emailVerificationLink);
+            
+            await sendEmailNodeMailer(email,emailVerificationLink) 
+
+            res.status(statusCodes.CREATED).json(new ApiResponse(statusCodes.CREATED,{message :validationMessages.USER_REGISTERED_SUCCESSFULLY },validationMessages.USER_REGISTERED_SUCCESSFULLY))
+        } else {
+            res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,{message: validationMessages.USER_REGISTRATION_FAILED},validationMessages.USER_REGISTRATION_FAILED))
+        }   
+
+    } catch (error) {
+        console.log(LOGGER.ERROR + error);
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,{message: validationMessages.USER_REGISTRATION_FAILED},validationMessages.USER_REGISTRATION_FAILED))
+    }
+}
+
+export const loginUser = (req,res) => {}
+export const logoutUser = (req,res) => {}
+
+export const verifyEmail = (req,res) => {}
+
+// if verification link expired
+export const resendVerificationEmail = (req,res) => {}
+export const refreshAccessToken = (req,res) => {}
+
+export const forgotPasswordRequest = (req,res) => {}
+export const changeCurrentPassword = (req,res) => {}
+
+export const getUserProfile = (req,res) => {}

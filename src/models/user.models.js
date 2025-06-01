@@ -27,7 +27,6 @@ const userSchema = new mongoose.Schema({
     
     fullname: {
         type: String,
-        required: true,
         lowercase : true,
         // remove white spaces from right and left
         trim: true,

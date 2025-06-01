@@ -1,0 +1,42 @@
+import express from 'express';
+import { body, query, validationResult } from 'express-validator';
+import { validationMessages } from './validationMessages.js';
+import { CONSTANTS_VALUES } from '../utils/constants.js';
+import { LOGGER } from '../utils/logger.js';
+
+export const registerUserValidator = () => {
+    console.log(LOGGER.INFO + "Running register user validations in registerUserValidator");
+    
+    // it forcefully returns array
+    return [
+        body(CONSTANTS_VALUES.EMAIL)
+        .trim()
+        .notEmpty().withMessage(validationMessages.EMAIL_REQUIRED)
+        .isEmail().withMessage(validationMessages.INVALID_EMAIL),
+        
+        body(CONSTANTS_VALUES.USERNAME)
+        .trim()
+        .notEmpty().withMessage(validationMessages.USERNAME_REQUIRED)
+        .isLength({min:validationMessages.USENAME_MIN_LENGTH}).withMessage(validationMessages.USERNAME_VALIDATION_FAILED),
+
+        body(CONSTANTS_VALUES.PASSWORD)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PASSWORD_REQUIRED)
+        .isLength({min:validationMessages.PASSWORD_MIN_LENGTH}).withMessage(validationMessages.PASSWORD_VALIDATION_FAILED)
+    ]
+}
+
+export const loginUserValidator = () => {
+    console.log(LOGGER.INFO + "Running login user validations in loginUserValidator");
+
+    return [
+        body(CONSTANTS_VALUES.EMAIL)
+        .trim()
+        .notEmpty().withMessage(validationMessages.EMAIL_REQUIRED)
+        .isEmail().withMessage(validationMessages.INVALID_EMAIL),
+
+        body(CONSTANTS_VALUES.PASSWORD)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PASSWORD_VALIDATION_FAILED)
+    ]
+}

@@ -1,5 +1,5 @@
 import express from 'express';
-import { body, query, validationResult } from 'express-validator';
+import { body, query, validationResult,param } from 'express-validator';
 import { validationMessages } from './validationMessages.js';
 import { CONSTANTS_VALUES } from '../utils/constants.js';
 import { LOGGER } from '../utils/logger.js';
@@ -23,6 +23,13 @@ export const registerUserValidator = () => {
         .trim()
         .notEmpty().withMessage(validationMessages.PASSWORD_REQUIRED)
         .isLength({min:validationMessages.PASSWORD_MIN_LENGTH}).withMessage(validationMessages.PASSWORD_VALIDATION_FAILED)
+    ]
+}
+
+export const verifyEmailValidator = () => {
+    return [
+       query(CONSTANTS_VALUES.TOKEN)
+       .notEmpty().withMessage(validationMessages.EMAIL_VERIFICATION_TOKEN_NOT_FOUND)
     ]
 }
 

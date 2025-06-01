@@ -11,18 +11,18 @@ export const validate = (req,res,next) => {
     const errors = validationResult(req)
     
     if (errors.isEmpty()){
-        console.log(LOGGER.INFO + "No errors, user registration has passed the validations",errors)
+        console.log(LOGGER.INFO + validationMessages.VALIDATIONS_PASSED,errors)
         next()
     } else {
         const errorResults = []
         errors.array().map((err) => errorResults.push({
             [err.path] : err.msg
         }))
-        console.log(LOGGER.ERROR + "User registration has validation errors: ",errorResults,errors);
+        console.log(LOGGER.ERROR + validationMessages.VALIDATIONS_FAILED,errorResults,errors);
         console.log(LOGGER.INFO + "Response sent to the client.");
 
         res.status(statusCodes.CLIENT_ERROR).json(new ApiError(statusCodes.CLIENT_ERROR,{
-            message: validationMessages.USER_REGISTRATION_FAILED
+            message: validationMessages.VALIDATIONS_FAILED
         },errorResults))
     }
     

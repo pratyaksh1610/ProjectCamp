@@ -1,5 +1,7 @@
 
 export const validationMessages = {
+    VALIDATIONS_FAILED : "Validations failed",
+    VALIDATIONS_PASSED : "Validations passed",
     
     USERNAME_REQUIRED : "Username is required",
     USERNAME_VALIDATION_FAILED : "Username must be minimum of 3 characters",
@@ -14,7 +16,12 @@ export const validationMessages = {
 
     USER_REGISTRATION_FAILED : "Failed to register user",
     USER_ALREADY_REGISTERED : "User is already registered for this email",
-    USER_REGISTERED_SUCCESSFULLY  : "User registered successfully"
+    USER_REGISTERED_SUCCESSFULLY  : "User registered successfully",
+    USER_EMAIL_VERIFICATION_FAILED : "Failed to verify user email",
+    USER_VERIFIED_SUCCESSFULLY : "User verified successfully",
+
+    EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
+    EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"
 }
 
 

@@ -40,7 +40,7 @@ export const registerUser =  async (req,res) => {
             await createUser.save()
 
             // send email using mailTrap
-            const emailVerificationLink = `${process.env.BASE_URL}/v1/user/verify/${verificationToken}`
+            const emailVerificationLink = `${process.env.BASE_URL}/v1/user/verify?token=${verificationToken}`
             console.log(LOGGER.INFO,email,emailVerificationLink);
             
             await sendEmailNodeMailer(email,emailVerificationLink) 
@@ -56,10 +56,50 @@ export const registerUser =  async (req,res) => {
     }
 }
 
+export const verifyEmail = async(req,res) => {
+    
+    const {token} = req.query
+    console.log(LOGGER.INFO + "Token recieved: ",token);
+
+    try {
+        // fetch user by token
+        const fetchUser = await User.findOne({
+            emailVerificationToken: token , 
+            emailVerificationExpiry : {$gt : Date.now()}
+        })
+        console.log(fetchUser);
+        
+        if(fetchUser) {
+            if(fetchUser.emailVerificationToken === token) {
+                
+                // reset the fields and save the user
+                fetchUser.emailVerificationToken = undefined
+                fetchUser.emailVerificationExpiry = undefined
+                fetchUser.isEmailVerified = true
+                await fetchUser.save()
+                console.log(fetchUser)
+
+                res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,{message : validationMessages.USER_VERIFIED_SUCCESSFULLY},validationMessages.USER_VERIFIED_SUCCESSFULLY))
+
+            }else {
+                res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,{message: validationMessages.USER_EMAIL_VERIFICATION_FAILED},validationMessages.USER_EMAIL_VERIFICATION_FAILED))
+            }
+
+        } else {
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,{message: validationMessages.EMAIL_VERIFICATION_TOKEN_EXPIRED},validationMessages.EMAIL_VERIFICATION_TOKEN_EXPIRED))
+        }
+
+    } catch (error) {
+        console.log(LOGGER.ERROR + error);
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,{message: validationMessages.USER_EMAIL_VERIFICATION_FAILED},validationMessages.USER_EMAIL_VERIFICATION_FAILED))
+    }
+}
+
+
+
 export const loginUser = (req,res) => {}
 export const logoutUser = (req,res) => {}
 
-export const verifyEmail = (req,res) => {}
 
 // if verification link expired
 export const resendVerificationEmail = (req,res) => {}

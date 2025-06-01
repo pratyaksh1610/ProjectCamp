@@ -27,6 +27,8 @@ export const registerUserValidator = () => {
 }
 
 export const verifyEmailValidator = () => {
+    console.log(LOGGER.INFO + "Running verify email validations in verifyEmailValidator");
+
     return [
        query(CONSTANTS_VALUES.TOKEN)
        .notEmpty().withMessage(validationMessages.EMAIL_VERIFICATION_TOKEN_NOT_FOUND)
@@ -50,6 +52,7 @@ export const loginUserValidator = () => {
 
 
 export const resendEmailValidator = () => {
+    console.log(LOGGER.INFO + "Running resend email to verify user validations in resendEmailValidator");
 
     return [
         body(CONSTANTS_VALUES.EMAIL)

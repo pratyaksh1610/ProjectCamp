@@ -47,3 +47,15 @@ export const loginUserValidator = () => {
         .notEmpty().withMessage(validationMessages.PASSWORD_VALIDATION_FAILED)
     ]
 }
+
+
+export const resendEmailValidator = () => {
+
+    return [
+        body(CONSTANTS_VALUES.EMAIL)
+        .trim()
+        .notEmpty().withMessage(validationMessages.EMAIL_REQUIRED)
+        .isEmail().withMessage(validationMessages.INVALID_EMAIL)
+    ]
+
+}

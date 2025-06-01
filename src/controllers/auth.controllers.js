@@ -96,13 +96,49 @@ export const verifyEmail = async(req,res) => {
 }
 
 
+// if verification link/token expired
+export const resendVerificationEmail = async(req,res) => {
+
+    // if token expired
+    const {email} = req.body
+
+    try {
+        const fetchUser = await User.findOne({email})
+        if(fetchUser) {
+            const token = fetchUser.generateTemporaryToken()
+            console.log(LOGGER.INFO,"Token generated: ",token);
+
+            fetchUser.emailVerificationToken = token
+            fetchUser.emailVerificationExpiry = Date.now() + 10*60*1000
+
+            await fetchUser.save()
+
+            // send email using mailTrap
+            const emailVerificationLink = `${process.env.BASE_URL}/v1/user/verify?token=${token}`
+            console.log(LOGGER.INFO,email,emailVerificationLink);
+            
+            await sendEmailNodeMailer(email,emailVerificationLink) 
+
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                {message :validationMessages.VERIFICATION_EMAIL_SENT },
+                validationMessages.VERIFICATION_EMAIL_SENT))
+
+        }else {
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,{message: validationMessages.USER_NOT_REGISTERED},validationMessages.USER_NOT_REGISTERED))
+        }
+    } catch (error) {
+        console.log(LOGGER.ERROR + error);
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,{message: validationMessages.RESEND_VERIFICATION_EMAIL_FAILED},validationMessages.RESEND_VERIFICATION_EMAIL_FAILED))
+    }
+
+}
+
+
 
 export const loginUser = (req,res) => {}
 export const logoutUser = (req,res) => {}
 
 
-// if verification link expired
-export const resendVerificationEmail = (req,res) => {}
 export const refreshAccessToken = (req,res) => {}
 
 export const forgotPasswordRequest = (req,res) => {}

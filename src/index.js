@@ -6,6 +6,7 @@ import  connectToDB  from "./db/index.js"
 import router from "./routes/healthcheck.routes.js"
 import userRouter from "./routes/auth.routes.js"
 import { LOGGER } from "./utils/logger.js"
+import cookieParser from  "cookie-parser"
 
 dotenv.config()
 
@@ -19,6 +20,7 @@ app.use(
 
 app.use(express.json())
 app.use(express.urlencoded({credentials: true}))
+app.use(cookieParser())
 
 const port = process.env.PORT ?? 3000
 

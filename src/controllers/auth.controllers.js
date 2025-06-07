@@ -217,9 +217,14 @@ export const logoutUser = async(req,res) => {
                 res.cookie("token",undefined,{})
 
                 fetchUser.refreshToken = undefined
+                
                 console.log(LOGGER.INFO,"Saving the user after logout.",fetchUser);
                 
                 await fetchUser.save()
+                
+                res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                    {message :validationMessages.USER_LOGGED_OUT},
+                    validationMessages.USER_LOGGED_OUT))
 
             }else {
                 console.log(LOGGER.INFO,"Token mismatch found.");
@@ -227,16 +232,13 @@ export const logoutUser = async(req,res) => {
                 {message: validationMessages.USER_LOGOUT_FAILED},validationMessages.USER_LOGOUT_FAILED))
             }
         
-            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
-                {message :validationMessages.USER_LOGGED_OU},
-                validationMessages.USER_LOGGED_OUT))
         } else {
                 res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
                 {message: validationMessages.USER_NOT_REGISTERED},validationMessages.USER_NOT_REGISTERED))
         }
 
     } catch (error) {
-         console.log(LOGGER.INFO,"Failed to fetch login details of the user.",error);
+         console.log(LOGGER.ERROR,"Failed to fetch login details of the user.",error);
         
         res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
             {message: validationMessages.USER_NOT_LOGGED_IN},validationMessages.USER_NOT_LOGGED_IN))
@@ -249,4 +251,33 @@ export const refreshAccessToken = (req,res) => {}
 export const forgotPasswordRequest = (req,res) => {}
 export const changeCurrentPassword = (req,res) => {}
 
-export const getUserProfile = (req,res) => {}
+export const getUserProfile = async(req,res) => {
+
+    try {
+        
+        const token = req.cookies.token
+        const decodedData = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET)
+        console.log(LOGGER.INFO,"User data",decodedData);
+
+        const fetchUser = await User.findOne({_id : decodedData?._id})
+        if(fetchUser && fetchUser.refreshToken === token) {
+            console.log(LOGGER.INFO,"User found",fetchUser);
+                            
+                res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                    fetchUser,
+                    validationMessages.USER_PROFILE_FOUND))
+
+        }else {
+            
+                res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+                {message: validationMessages.USER_NOT_REGISTERED},validationMessages.USER_NOT_REGISTERED))
+        }
+        
+        
+    } catch (error) {
+         console.log(LOGGER.ERROR,"Failed to fetch user profile.",error);
+         
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.USER_NOT_LOGGED_IN},validationMessages.USER_NOT_LOGGED_IN))
+    }
+}

@@ -28,6 +28,7 @@ export const validationMessages = {
     USER_NOT_LOGGED_IN : "User is not logged in",
     USER_LOGGED_OUT : "User logged out successfully",
     USER_LOGOUT_FAILED :"Failed to logout user",
+    USER_PROFILE_FOUND : "User profile found successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

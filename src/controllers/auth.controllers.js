@@ -248,8 +248,118 @@ export const logoutUser = async(req,res) => {
 
 export const refreshAccessToken = (req,res) => {}
 
-export const forgotPasswordRequest = (req,res) => {}
-export const changeCurrentPassword = (req,res) => {}
+export const forgotPasswordRequest = async(req,res) => {
+
+    const {email} = req.body
+
+    try {
+
+        const user = await User.findOne({email})
+
+        if(user && user.isEmailVerified) {
+
+            const forgotPasswordToken = user.generateTemporaryToken()
+            user.forgotPasswordToken = forgotPasswordToken
+            
+            // set 10 minutes expiry, after that can't verify the user
+            user.forgotPasswordExpiry = Date.now() + 10*60*1000
+            await user.save()
+
+            // send email using mailTrap
+            const emailVerificationLink = `${process.env.BASE_URL}/v1/user/reset/password?token=${forgotPasswordToken}`
+            console.log(LOGGER.INFO,email,emailVerificationLink);
+            
+            await sendEmailNodeMailer(email,emailVerificationLink) 
+
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,{message :validationMessages.FORGOT_PASSWORD_REQUEST_SENT }
+                ,validationMessages.FORGOT_PASSWORD_REQUEST_SENT))
+
+        }else {
+            console.log(LOGGER.INFO,"User not found.");
+            
+            res.status(statusCodes.NOT_FOUND)
+            .json(new ApiError(statusCodes.NOT_FOUND,{message: validationMessages.USER_NOT_REGISTERED},
+                validationMessages.USER_NOT_REGISTERED))
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Failed to serve forgot password request: ",error);
+        
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.USER_FORGOT_PASSWORD_REQUEST_FAILED},validationMessages.USER_FORGOT_PASSWORD_REQUEST_FAILED))
+    }
+
+
+}
+
+export const changeCurrentPassword = async(req,res) => {
+
+    const {password,confirmPassword} = req.body 
+    const {token} = req.query
+
+    try {
+
+        const user = await User.findOne({forgotPasswordToken : token,
+            forgotPasswordExpiry : {$gt : Date.now()}
+        })
+        console.log(user);
+        if(user && user.isEmailVerified) {
+            const newPassword = password
+            const newConfirmedPassword = confirmPassword
+            
+            if(newPassword === newConfirmedPassword) {
+                
+                // compare sent and the one that is already saved
+                const oldPassword = user.password
+                const isMatch = await bcrypt.compare(newPassword,oldPassword)
+                console.log(LOGGER.INFO,isMatch);
+
+                if(!isMatch) {
+                    
+                    user.password = newPassword
+                    user.forgotPasswordToken = undefined
+                    user.forgotPasswordExpiry = undefined
+                    await user.save()
+
+                    
+                 res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,{message :validationMessages.PASSWORD_RESET_SUCCESSFULLY }
+                ,validationMessages.PASSWORD_RESET_SUCCESSFULLY))
+
+                }else {
+                    console.log(LOGGER.INFO,"New password and old password are same.");
+                    
+                    res.status(statusCodes.CLIENT_ERROR)
+                    .json(new ApiError(statusCodes.CLIENT_ERROR,{message: validationMessages.NEW_OLD_PASSWORD_MATCH},
+                    validationMessages.NEW_OLD_PASSWORD_MATCH))
+                }
+
+
+            }else {
+                console.log(LOGGER.INFO,"Password and confirmPassword fields mismatch.");
+                
+                res.status(statusCodes.CLIENT_ERROR)
+               .json(new ApiError(statusCodes.CLIENT_ERROR,{message: validationMessages.PASSWORD_MISMATCH},
+                validationMessages.PASSWORD_MISMATCH))
+            }
+
+        }else {
+            console.log(LOGGER.ERROR,"Error resetting password",error);
+            
+            res.status(statusCodes.NOT_FOUND)
+            .json(new ApiError(statusCodes.NOT_FOUND,{message: validationMessages.USER_EMAIL_VERIFICATION_FAILED},
+                validationMessages.USER_EMAIL_VERIFICATION_FAILED))
+        }
+        
+
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Error resetting password",error);
+
+         res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.RESET_PASSWORD_FAILED},validationMessages.RESET_PASSWORD_FAILED))
+    }
+
+
+}
 
 export const getUserProfile = async(req,res) => {
 

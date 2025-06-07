@@ -62,3 +62,25 @@ export const resendEmailValidator = () => {
     ]
 
 }
+
+
+export const resetPasswordValidator = () => {
+    console.log(LOGGER.INFO + "Running validations during resetPassword");
+
+    return [
+        
+        query(CONSTANTS_VALUES.TOKEN)
+          .notEmpty().withMessage(validationMessages.EMAIL_VERIFICATION_TOKEN_NOT_FOUND),
+
+        body(CONSTANTS_VALUES.PASSWORD)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PASSWORD_REQUIRED)
+        .isLength({min:validationMessages.PASSWORD_MIN_LENGTH}).withMessage(validationMessages.PASSWORD_VALIDATION_FAILED),
+
+        body(CONSTANTS_VALUES.CONFIRM_PASSWORD)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PASSWORD_REQUIRED)
+        .isLength({min:validationMessages.PASSWORD_MIN_LENGTH}).withMessage(validationMessages.PASSWORD_VALIDATION_FAILED)
+    ]
+
+}

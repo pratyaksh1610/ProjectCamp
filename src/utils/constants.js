@@ -18,6 +18,7 @@ export const CONSTANTS_VALUES = {
    EMAIL : "email",
    USERNAME : "username",
    PASSWORD : "password",
+   CONFIRM_PASSWORD : "confirmPassword",
    TOKEN: "token",
 
    SERVER_IS_RUNNING : "Server is running"

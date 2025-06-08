@@ -6,6 +6,7 @@ import { statusCodes } from "../utils/status.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
+// get all projects of the user
 export const getProjects = async(req,res) => {
     console.log(LOGGER.INFO, "Inside getProjects");
     
@@ -37,6 +38,7 @@ export const getProjects = async(req,res) => {
     }
 }
 
+// get specific project of the user , find by id
 export const getProjectById = async(req,res) => {
 
     const {id} = req.params
@@ -65,6 +67,7 @@ export const getProjectById = async(req,res) => {
 
 }
 
+// create project for the user
 export const createProject = async(req,res) => {
 
     const {name,description} = req.body

@@ -36,6 +36,9 @@ export const validationMessages = {
     NEW_OLD_PASSWORD_MATCH : "New password and old password are same",
     PASSWORD_RESET_SUCCESSFULLY : "Password reset successfully",
 
+    PROJECTS_NOT_FOUND: "Projects not found",
+    PROJECTS_FOUND_SUCCESSFULLY : "Projects found successfully",
+    
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"
 }

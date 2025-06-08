@@ -1,6 +1,10 @@
 import express from "express"
+import { getProjects } from "../controllers/project.controllers.js"
+import { isLoggedIn } from "../middlewares/loggedin.middleware.js"
 
-const router = express.Router()
+const projectRouter = express.Router()
 
 
-export default router
+projectRouter.get("/all",isLoggedIn,getProjects)
+
+export default projectRouter

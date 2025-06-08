@@ -7,6 +7,7 @@ import router from "./routes/healthcheck.routes.js"
 import userRouter from "./routes/auth.routes.js"
 import { LOGGER } from "./utils/logger.js"
 import cookieParser from  "cookie-parser"
+import projectRouter from "./routes/project.routes.js"
 
 dotenv.config()
 
@@ -28,6 +29,7 @@ connectToDB()
 
 app.use("/health", router)
 app.use("/v1/user" , userRouter)
+app.use("/v1/project" , projectRouter)
 
 app.listen(port, () => {
   console.log(`${LOGGER.INFO}ProjectCamp app listening on port ${port}`)

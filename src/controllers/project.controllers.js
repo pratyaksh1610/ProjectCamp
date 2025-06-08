@@ -37,7 +37,33 @@ export const getProjects = async(req,res) => {
     }
 }
 
-export const getProjectById = (req,res) => {}
+export const getProjectById = async(req,res) => {
+
+    const {id} = req.params
+    console.log(LOGGER.INFO,"Fetch project by id:",id);
+    
+
+    try {
+        const project = await Project({_id:id})
+
+        if(project) {
+            
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                project,
+            validationMessages.PROJECTS_FOUND_SUCCESSFULLY))
+        }else {
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+                {message: validationMessages.PROJECTS_NOT_FOUND},validationMessages.PROJECTS_NOT_FOUND))
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"No project found for id: "+ id,error);
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECTS_NOT_FOUND},validationMessages.PROJECTS_NOT_FOUND))
+        
+    }
+
+}
 
 export const createProject = (req,res) => {}
 

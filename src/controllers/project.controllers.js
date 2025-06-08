@@ -16,7 +16,7 @@ export const getProjects = async(req,res) => {
         const userId = decodedData?._id
 
         // fetch all projects of the user
-        const allProjects = await Project({createdBy : userId})
+        const allProjects = await Project.find({createdBy : userId})
         console.log(allProjects);
         
         if(allProjects) {
@@ -44,7 +44,7 @@ export const getProjectById = async(req,res) => {
     
 
     try {
-        const project = await Project({_id:id})
+        const project = await Project.findById({_id:id})
 
         if(project) {
             
@@ -65,7 +65,37 @@ export const getProjectById = async(req,res) => {
 
 }
 
-export const createProject = (req,res) => {}
+export const createProject = async(req,res) => {
+
+    const {name,description} = req.body
+
+    try {
+         const decodedData = jwt.verify(req.cookies.token,process.env.REFRESH_TOKEN_SECRET)
+        console.log(LOGGER.INFO,"User data",decodedData);
+
+        const userId = decodedData?._id
+        console.log(LOGGER.INFO,userId);
+
+        const project = await Project.create({createdBy: userId,name,description})
+        if(project){
+            console.log(LOGGER.INFO,project);
+                
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                project,
+            validationMessages.PROJECT_CREATION_SUCCESS))
+            
+        }else {
+          res.status(statusCodes.CLIENT_ERROR).json(new ApiError(statusCodes.CLIENT_ERROR,
+            {message: validationMessages.FAILED_PROJECT_CREATION},validationMessages.FAILED_PROJECT_CREATION))
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Error creating project",error);
+          res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.FAILED_PROJECT_CREATION},validationMessages.FAILED_PROJECT_CREATION))
+    }
+
+}
 
 export const updateProject = (req,res) => {}
 

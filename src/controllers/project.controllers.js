@@ -289,7 +289,6 @@ export const getProjectMembers = async(req,res) => {
 
 }
 
-export const updateProjectMembers = (req,res) => {}
 
 export const updateProjectMemberRole = async(req,res) => {
     
@@ -358,3 +357,7 @@ export const deleteProjectMember = async(req,res) => {
             {message: validationMessages.PROJECT_MEMBER_NOT_FOUND},validationMessages.PROJECT_MEMBER_NOT_FOUND))         
     }
 }
+
+
+// TODO
+export const updateProjectMembers = (req,res) => {}

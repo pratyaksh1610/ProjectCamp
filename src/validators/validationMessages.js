@@ -55,10 +55,12 @@ export const validationMessages = {
 
     ROLE_NOT_FOUND: "Role not found to assign",
     ADD_MEMBER_TO_PROJECT_FAILED: "Failed to add member to project",
-    USER_NOT_REGISTERED : "User is not registered",
     PROJECT_NOT_FOUND : "Project not found",
     PROJECT_MEMBER_ADDED_SUCCESS : "Project member added succcessfully",
     USER_ALREADY_EXISTS_IN_PROJECT : "User already exists in the project",
+    PROJECT_MEMBERS_NOT_FOUND: "Project members not found",
+    USER_NOT_VERIFIED : "User is not verified",
+    PROJECT_MEMBERS_FOUND: "Project members found successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

@@ -149,8 +149,12 @@ export const deleteProject = async(req,res) => {
     console.log(LOGGER.INFO,"Id of the project to delete : ",id);
 
     try {
+        const decodedData = jwt.verify(req.cookies.token,process.env.REFRESH_TOKEN_SECRET)
+        console.log(LOGGER.INFO,"User data",decodedData);
 
-        const project = await Project.findById({_id:id})
+        const userId = decodedData?._id
+
+        const project = await Project.findOne({_id:id,createdBy:userId})
         
         if(project) {
 
@@ -186,20 +190,32 @@ export const addMemberToProject = async(req,res) => {
 
     try {
 
-        const findMemberToAdd = await User.findOne({email})
-        console.log("Member to add, id : ",findMemberToAdd.id);
+        const decodedData = jwt.verify(req.cookies.token,process.env.REFRESH_TOKEN_SECRET)
+        console.log(LOGGER.INFO,"User data",decodedData);
 
-        const findProject = await Project.findById({_id:projectId})
-       
+        const userId = decodedData?._id
+        
+        const findMemberToAdd = await User.findOne({email})
+        console.log("Member to add, id : ",findMemberToAdd);
+
+        const findProject = await Project.findOne({_id:projectId,createdBy:userId})
+
        // check if user already registered
         if(findMemberToAdd) {
+            if(!findMemberToAdd.isEmailVerified){
+   
+                res.status(statusCodes.CLIENT_ERROR).json(new ApiError(statusCodes.CLIENT_ERROR,
+                {message: validationMessages.USER_NOT_VERIFIED},validationMessages.USER_NOT_VERIFIED))   
+            }
             console.log(LOGGER.INFO,"User is registered on this email",email);
             
             // check if project with projectId exists
             if(findProject) {
 
                 // check if user already added to the project
-                const memberExists = await ProjectMember.find({user:findMemberToAdd.id})
+                const memberExists = await ProjectMember.findOne({user:findMemberToAdd.id})
+                console.log(LOGGER.INFO,memberExists);
+                
                 if(!memberExists) {
                     
                         const projectMember = await ProjectMember.create({
@@ -243,7 +259,34 @@ export const addMemberToProject = async(req,res) => {
     }
 }
 
-export const getProjectMembers = (req,res) => {}
+// get all members of a particular project
+export const getProjectMembers = async(req,res) => {
+    
+    const {id} = req.params
+    try {
+
+        const members = await ProjectMember.find({project:id})
+        if(members) {
+            console.log(LOGGER.INFO,"Project members found successfully");
+            
+              res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                                members,
+                            validationMessages.PROJECT_MEMBERS_FOUND))
+        }else {
+            console.log(LOGGER.INFO,"No project members found for project id : ",id);
+             
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.PROJECT_MEMBERS_NOT_FOUND},validationMessages.PROJECT_MEMBERS_NOT_FOUND))   
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Project members for project id :",id,"not found",error);
+
+         res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECT_MEMBERS_NOT_FOUND},validationMessages.PROJECT_MEMBERS_NOT_FOUND))      
+    }
+
+}
 
 export const updateProjectMembers = (req,res) => {}
 

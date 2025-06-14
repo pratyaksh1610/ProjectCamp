@@ -100,7 +100,45 @@ export const createProject = async(req,res) => {
 
 }
 
-export const updateProject = (req,res) => {}
+// update the project
+export const updateProject = async(req,res) => {
+    const {name,description,id} = req.body
+    console.log(LOGGER.INFO,name,description,id);
+
+    try {
+        const decodedData = jwt.verify(req.cookies.token,process.env.REFRESH_TOKEN_SECRET)
+        console.log(LOGGER.INFO,"User data",decodedData);
+
+        const userId = decodedData?._id
+       
+        // find project by id
+        const project = await Project.findById({_id:id, createdBy:userId})
+        if(project) {
+            project.name = name
+            project.description = description
+            await project.save()
+            
+            console.log(LOGGER.INFO,"Project updated successfully",name,description,id,project);
+
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                project,
+            validationMessages.PROJECT_UPDATE_SUCCESS))
+
+        }else {
+            console.log(LOGGER.INFO,"Project with id",id,"not found");
+            
+          res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.PROJECT_UPDATE_FAILED},validationMessages.PROJECT_UPDATE_FAILED))
+          }
+        
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Failed to update project - id",id,error);
+        
+          res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECT_UPDATE_FAILED},validationMessages.PROJECT_UPDATE_FAILED))        
+    }
+}
 
 export const deleteProject = (req,res) => {}
 

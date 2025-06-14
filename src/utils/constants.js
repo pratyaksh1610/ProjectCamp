@@ -20,6 +20,9 @@ export const CONSTANTS_VALUES = {
    PASSWORD : "password",
    CONFIRM_PASSWORD : "confirmPassword",
    TOKEN: "token",
+   NAME: "name",
+   DESCRIPTION: "description",
+   ID:"id",
 
    SERVER_IS_RUNNING : "Server is running"
 }

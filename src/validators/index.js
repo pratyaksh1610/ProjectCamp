@@ -84,3 +84,40 @@ export const resetPasswordValidator = () => {
     ]
 
 }
+
+export const createProjectValidator = () => {
+    console.log(LOGGER.INFO,"Running validations for creating project for a user in createProjectValidator");
+
+    return [
+        
+        body(CONSTANTS_VALUES.NAME)
+        .trim()
+        .notEmpty().withMessage(validationMessages.INVALID_PROJECT_NAME)
+        .isLength({min:validationMessages.PROJECT_NAME_MIN_LENGTH}).withMessage(validationMessages.PROJECT_NAME_VALIDATION),
+
+        body(CONSTANTS_VALUES.DESCRIPTION)
+        .trim()
+        .notEmpty().withMessage(validationMessages.INVALID_PROJECT_DESC)
+        .isLength({min:validationMessages.PROJECT_DESC_MIN_LENGTH}).withMessage(validationMessages.PROJECT_DESC_VALIDATION)
+    ]
+}
+
+export const updateProjectValidator = () => {
+    console.log(LOGGER.INFO,"Running validations for creating project for a user in createProjectValidator");
+
+    return [
+        body(CONSTANTS_VALUES.ID)
+          .trim()
+          .notEmpty().withMessage(validationMessages.UPDATE_PROJECT_ID_NOT_FOUND),
+        
+        body(CONSTANTS_VALUES.NAME)
+        .trim()
+        .notEmpty().withMessage(validationMessages.INVALID_PROJECT_NAME)
+        .isLength({min:validationMessages.PROJECT_NAME_MIN_LENGTH}).withMessage(validationMessages.PROJECT_NAME_VALIDATION),
+
+        body(CONSTANTS_VALUES.DESCRIPTION)
+        .trim()
+        .notEmpty().withMessage(validationMessages.INVALID_PROJECT_DESC)
+        .isLength({min:validationMessages.PROJECT_DESC_MIN_LENGTH}).withMessage(validationMessages.PROJECT_DESC_VALIDATION)
+    ]
+}

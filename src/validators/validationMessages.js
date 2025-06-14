@@ -41,6 +41,15 @@ export const validationMessages = {
     FAILED_PROJECT_CREATION: "Failed to create project",
     PROJECT_CREATION_SUCCESS: "Project created successfully",
 
+    PROJECT_NAME_MIN_LENGTH : 3,
+    PROJECT_DESC_MIN_LENGTH : 5,
+    INVALID_PROJECT_NAME : "Invalid project name",
+    PROJECT_NAME_VALIDATION  : "Project name must be minimum of three characters long",
+    PROJECT_DESC_VALIDATION  : "Project description must be minimum of five characters long",
+    INVALID_PROJECT_DESC : "Invalid project description",
+    UPDATE_PROJECT_ID_NOT_FOUND: "Update project id not found",
+    PROJECT_UPDATE_FAILED: "Failed to update project",
+    PROJECT_UPDATE_SUCCESS : "Project updated successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

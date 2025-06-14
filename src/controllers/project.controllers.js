@@ -291,7 +291,43 @@ export const getProjectMembers = async(req,res) => {
 
 export const updateProjectMembers = (req,res) => {}
 
-export const updateProjectMemberRole = (req,res) => {}
+export const updateProjectMemberRole = async(req,res) => {
+    
+    const {
+        projectId,
+        projectMemberId,
+        role
+    } = req.body
+
+    try {
+        const projectMember = await ProjectMember.findOne({user:projectMemberId,project:projectId})
+        console.log(LOGGER.INFO,"Project member",projectMember);
+        
+        if(projectMember) {
+            
+            projectMember.role = role
+            await projectMember.save()
+
+           console.log(LOGGER.INFO,"Project member role updated",projectMember);
+              
+              res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                                projectMember,
+                            validationMessages.PROJECT_MEMBER_ROLE_UPDATED_SUCCESSFULLY))
+        }else {
+           console.log(LOGGER.INFO,"Failed to update project member role",projectMember);
+
+             res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.PROJECT_MEMBER_NOT_FOUND},validationMessages.PROJECT_MEMBER_NOT_FOUND))   
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Project member id or project id not found",projectId,projectMemberId,error);
+        
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECT_MEMBER_NOT_FOUND},validationMessages.PROJECT_MEMBER_NOT_FOUND))         
+    }
+
+}
 
 export const deleteProjectMember = async(req,res) => {
 

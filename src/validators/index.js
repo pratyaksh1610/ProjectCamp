@@ -162,3 +162,25 @@ export const deleteMemberFromProjectValidator = () => {
     ]
 
 }
+
+export const updateProjectMemberRoleValidator = () => {
+    
+    console.log(LOGGER.INFO + "Running update project member role validations in updateProjectMemberRoleValidator");
+
+    return [
+
+        body(CONSTANTS_VALUES.PROJECT_ID)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PROJECT_NOT_FOUND),
+
+        body(CONSTANTS_VALUES.PROJECT_MEMBER_ID)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PROJECT_MEMBER_NOT_FOUND),
+            
+        body(CONSTANTS_VALUES.ROLE)
+        .trim()
+        .isIn([userRolesEnum.ADMIN,userRolesEnum.MEMBER,userRolesEnum.PROJECT_ADMIN]).withMessage(validationMessages.ROLE_NOT_FOUND)
+
+    ]
+
+}

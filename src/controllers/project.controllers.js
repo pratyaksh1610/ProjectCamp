@@ -5,6 +5,8 @@ import { validationMessages } from "../validators/validationMessages.js";
 import { statusCodes } from "../utils/status.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { User } from "../models/user.models.js";
+import { ProjectMember } from "../models/projectmember.models.js";
 
 // get all projects of the user
 export const getProjects = async(req,res) => {
@@ -140,6 +142,7 @@ export const updateProject = async(req,res) => {
     }
 }
 
+// delete project by id
 export const deleteProject = async(req,res) => {
 
     const {id} = req.params
@@ -177,7 +180,68 @@ export const deleteProject = async(req,res) => {
 
 }
 
-export const addMemberToProject = (req,res) => {}
+export const addMemberToProject = async(req,res) => {
+    // add by email and role to a project 
+    const {projectId,role,email} = req.body
+
+    try {
+
+        const findMemberToAdd = await User.findOne({email})
+        console.log("Member to add, id : ",findMemberToAdd.id);
+
+        const findProject = await Project.findById({_id:projectId})
+       
+       // check if user already registered
+        if(findMemberToAdd) {
+            console.log(LOGGER.INFO,"User is registered on this email",email);
+            
+            // check if project with projectId exists
+            if(findProject) {
+
+                // check if user already added to the project
+                const memberExists = await ProjectMember.find({user:findMemberToAdd.id})
+                if(!memberExists) {
+                    
+                        const projectMember = await ProjectMember.create({
+                                user : findMemberToAdd.id,
+                                project : projectId,
+                                role
+                            })
+                        console.log(LOGGER.INFO,"User added successfully to the project id: ",projectId);
+
+                            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                                projectMember,
+                            validationMessages.PROJECT_MEMBER_ADDED_SUCCESS))
+                }else {
+                    console.log(LOGGER.INFO,"User already exists in the project id ",findMemberToAdd);
+                    
+                    res.status(statusCodes.CLIENT_ERROR).json(new ApiError(statusCodes.CLIENT_ERROR,
+                    {message: validationMessages.USER_ALREADY_EXISTS_IN_PROJECT},validationMessages.USER_ALREADY_EXISTS_IN_PROJECT))    
+                }
+
+            }else {
+                console.log(LOGGER.INFO,"Project with id not found",projectId);
+
+                res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+                {message: validationMessages.PROJECT_NOT_FOUND},validationMessages.PROJECT_NOT_FOUND))      
+            }
+
+        }else {
+            
+            console.log(LOGGER.INFO,"Email is not registered , email: ",email);
+            
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.USER_NOT_REGISTERED},validationMessages.USER_NOT_REGISTERED))      
+        
+        }
+
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Failed to add member to project, id:",projectId,error);
+
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.ADD_MEMBER_TO_PROJECT_FAILED},validationMessages.ADD_MEMBER_TO_PROJECT_FAILED))      
+    }
+}
 
 export const getProjectMembers = (req,res) => {}
 

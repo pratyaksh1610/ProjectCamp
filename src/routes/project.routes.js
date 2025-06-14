@@ -1,7 +1,7 @@
 import express from "express"
-import { getProjects,getProjectById ,createProject,updateProject,deleteProject} from "../controllers/project.controllers.js"
+import { getProjects,getProjectById ,createProject,updateProject,deleteProject,addMemberToProject} from "../controllers/project.controllers.js"
 import { isLoggedIn } from "../middlewares/loggedin.middleware.js"
-import { createProjectValidator ,updateProjectValidator} from "../validators/index.js"
+import { createProjectValidator ,updateProjectValidator,addMemberToProjectValidator} from "../validators/index.js"
 import { validate } from "../middlewares/validator.middleware.js"
 
 const projectRouter = express.Router()
@@ -12,5 +12,6 @@ projectRouter.get("/:id",isLoggedIn,getProjectById)
 projectRouter.post("/create",createProjectValidator(),validate,isLoggedIn,createProject)
 projectRouter.post("/update", updateProjectValidator(),validate,isLoggedIn,updateProject)
 projectRouter.delete("/delete/:id",isLoggedIn,deleteProject)
+projectRouter.post("/add/member",addMemberToProjectValidator(),validate,isLoggedIn,addMemberToProject)
 
 export default projectRouter

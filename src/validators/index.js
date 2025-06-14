@@ -1,7 +1,7 @@
 import express from 'express';
 import { body, query, validationResult,param } from 'express-validator';
 import { validationMessages } from './validationMessages.js';
-import { CONSTANTS_VALUES } from '../utils/constants.js';
+import { CONSTANTS_VALUES ,userRolesEnum} from '../utils/constants.js';
 import { LOGGER } from '../utils/logger.js';
 
 export const registerUserValidator = () => {
@@ -120,4 +120,21 @@ export const updateProjectValidator = () => {
         .notEmpty().withMessage(validationMessages.INVALID_PROJECT_DESC)
         .isLength({min:validationMessages.PROJECT_DESC_MIN_LENGTH}).withMessage(validationMessages.PROJECT_DESC_VALIDATION)
     ]
+}
+
+export const addMemberToProjectValidator = () => {
+    
+    console.log(LOGGER.INFO + "Running add member to project validations in addMemberToProjectValidator");
+
+    return [
+        body(CONSTANTS_VALUES.ROLE)
+        .trim()
+        .isIn([userRolesEnum.ADMIN,userRolesEnum.MEMBER,userRolesEnum.PROJECT_ADMIN]).withMessage(validationMessages.ROLE_NOT_FOUND),
+        
+        body(CONSTANTS_VALUES.EMAIL)
+        .trim()
+        .notEmpty().withMessage(validationMessages.EMAIL_REQUIRED)
+        .isEmail().withMessage(validationMessages.INVALID_EMAIL)
+    ]
+
 }

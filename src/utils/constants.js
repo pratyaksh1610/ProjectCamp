@@ -23,6 +23,7 @@ export const CONSTANTS_VALUES = {
    NAME: "name",
    DESCRIPTION: "description",
    ID:"id",
+   ROLE:"role",
 
    SERVER_IS_RUNNING : "Server is running"
 }

@@ -140,7 +140,42 @@ export const updateProject = async(req,res) => {
     }
 }
 
-export const deleteProject = (req,res) => {}
+export const deleteProject = async(req,res) => {
+
+    const {id} = req.params
+    console.log(LOGGER.INFO,"Id of the project to delete : ",id);
+
+    try {
+
+        const project = await Project.findById({_id:id})
+        
+        if(project) {
+
+            await project.deleteOne();
+            console.log(LOGGER.INFO,"Project deleted for id: ",id);
+            
+            res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                project,
+            validationMessages.PROJECT_DELETE_SUCCESS))
+
+        }else {
+            console.log(LOGGER.INFO,"Project not found to delete id: ",id);
+            
+            res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.PROJECT_DELETE_FAILED},validationMessages.PROJECT_DELETE_FAILED))      
+        
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Failed to delete project id : ",id);
+        
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECT_DELETE_FAILED},validationMessages.PROJECT_DELETE_FAILED))      
+        
+    }
+    
+
+}
 
 export const addMemberToProject = (req,res) => {}
 

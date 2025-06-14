@@ -50,6 +50,8 @@ export const validationMessages = {
     UPDATE_PROJECT_ID_NOT_FOUND: "Update project id not found",
     PROJECT_UPDATE_FAILED: "Failed to update project",
     PROJECT_UPDATE_SUCCESS : "Project updated successfully",
+    PROJECT_DELETE_FAILED : "Failed to delete project",
+    PROJECT_DELETE_SUCCESS : "Project deleted successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

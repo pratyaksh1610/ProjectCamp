@@ -61,6 +61,8 @@ export const validationMessages = {
     PROJECT_MEMBERS_NOT_FOUND: "Project members not found",
     USER_NOT_VERIFIED : "User is not verified",
     PROJECT_MEMBERS_FOUND: "Project members found successfully",
+    PROJECT_MEMBER_NOT_FOUND: "Project member not found",
+    PROJECT_MEMBER_DELETED_SUCCESSFULLY: "Project member deleted successfully",
 
     EMAIL_VERIFICATION_TOKEN_EXPIRED : "Verification token has been expired",
     EMAIL_VERIFICATION_TOKEN_NOT_FOUND : "Email verification token not found"

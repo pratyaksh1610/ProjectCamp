@@ -24,6 +24,8 @@ export const CONSTANTS_VALUES = {
    DESCRIPTION: "description",
    ID:"id",
    ROLE:"role",
+   PROJECT_ID : "projectId",
+   PROJECT_MEMBER_ID: "projectMemberId",
 
    SERVER_IS_RUNNING : "Server is running"
 }

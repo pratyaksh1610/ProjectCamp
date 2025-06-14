@@ -7,6 +7,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { User } from "../models/user.models.js";
 import { ProjectMember } from "../models/projectmember.models.js";
+import { loginUser } from "./auth.controllers.js";
 
 // get all projects of the user
 export const getProjects = async(req,res) => {
@@ -292,4 +293,32 @@ export const updateProjectMembers = (req,res) => {}
 
 export const updateProjectMemberRole = (req,res) => {}
 
-export const deleteProjectMember = (req,res) => {}
+export const deleteProjectMember = async(req,res) => {
+
+    const {
+        projectId,
+        projectMemberId
+    } = req.body
+
+    try {
+        const projectMember = await ProjectMember.findOneAndDelete({user:projectMemberId,project:projectId})
+        if(projectMember) {
+           console.log(LOGGER.INFO,"Project member deleted",projectMember);
+              
+              res.status(statusCodes.SUCCESS).json(new ApiResponse(statusCodes.SUCCESS,
+                                projectMember,
+                            validationMessages.PROJECT_MEMBER_DELETED_SUCCESSFULLY))
+        }else {
+           console.log(LOGGER.INFO,"Failed to delete project member",projectMember);
+
+             res.status(statusCodes.NOT_FOUND).json(new ApiError(statusCodes.NOT_FOUND,
+            {message: validationMessages.PROJECT_MEMBER_NOT_FOUND},validationMessages.PROJECT_MEMBER_NOT_FOUND))   
+        }
+        
+    } catch (error) {
+        console.log(LOGGER.ERROR,"Project member id or project id not found",projectId,projectMemberId,error);
+        
+        res.status(statusCodes.INTERNAL_SERVER_ERROR).json(new ApiError(statusCodes.INTERNAL_SERVER_ERROR,
+            {message: validationMessages.PROJECT_MEMBER_NOT_FOUND},validationMessages.PROJECT_MEMBER_NOT_FOUND))         
+    }
+}

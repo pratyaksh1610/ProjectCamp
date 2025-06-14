@@ -127,6 +127,11 @@ export const addMemberToProjectValidator = () => {
     console.log(LOGGER.INFO + "Running add member to project validations in addMemberToProjectValidator");
 
     return [
+
+        body(CONSTANTS_VALUES.PROJECT_ID)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PROJECT_NOT_FOUND),
+
         body(CONSTANTS_VALUES.ROLE)
         .trim()
         .isIn([userRolesEnum.ADMIN,userRolesEnum.MEMBER,userRolesEnum.PROJECT_ADMIN]).withMessage(validationMessages.ROLE_NOT_FOUND),
@@ -135,6 +140,25 @@ export const addMemberToProjectValidator = () => {
         .trim()
         .notEmpty().withMessage(validationMessages.EMAIL_REQUIRED)
         .isEmail().withMessage(validationMessages.INVALID_EMAIL)
+    ]
+
+}
+
+
+export const deleteMemberFromProjectValidator = () => {
+    
+    console.log(LOGGER.INFO + "Running delete member from project validations in deleteMemberFromProjectValidator");
+
+    return [
+
+        body(CONSTANTS_VALUES.PROJECT_ID)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PROJECT_NOT_FOUND),
+
+        body(CONSTANTS_VALUES.PROJECT_MEMBER_ID)
+        .trim()
+        .notEmpty().withMessage(validationMessages.PROJECT_MEMBER_NOT_FOUND),
+
     ]
 
 }
